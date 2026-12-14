@@ -1,0 +1,45 @@
+{
+  "name": "CodeScene local · MiniBank Transfers",
+  "version": "1.0.0",
+  "kind": "Référentiel pédagogique indépendant, sans analyse ni export du produit CodeScene.",
+  "source": "https://github.com/bassambhamed/agentic-coding-github-copilot/tree/main/application-minibank",
+  "baseline": "0cb47569d2ed88859d85bd9b86e36cc66489ce56",
+  "rules": [
+    {
+      "id": "MB-001",
+      "severity": "BLOCKER",
+      "detector": "decimal-fee",
+      "file": "src/MiniBank.Transfers/Domain/TransferFeeCalculator.cs",
+      "symbol": "TransferFeeCalculator.Compute",
+      "title": "Perte de précision dans le calcul des frais",
+      "contract": "La politique du TP impose une arithmétique decimal de bout en bout. Le montant, le taux et le minimum ont déjà ce type.",
+      "remediation": "Retirer les conversions vers double et les reconversions redondantes. Conserver le taux de 0,5 % et le minimum de 2,00.",
+      "acceptance": ["Aucune conversion flottante dans le calcul", "100 interdevises donne 2,00", "600 interdevises donne 3,00"],
+      "basis": "Politique de qualité du TP et grille tarifaire de MiniBank"
+    },
+    {
+      "id": "MB-002",
+      "severity": "BLOCKER",
+      "detector": "fee-rounding",
+      "file": "src/MiniBank.Transfers/Domain/TransferFeeCalculator.cs",
+      "symbol": "TransferFeeCalculator.Compute",
+      "title": "Arrondi du demi-centime incompatible avec le contrat",
+      "contract": "Pour un montant positif, une moitié exacte s’arrondit au centime supérieur.",
+      "remediation": "Spécifier explicitement MidpointRounding.AwayFromZero à deux décimales. Préserver les frais fixes de 0,50 en même devise.",
+      "acceptance": ["425 interdevises donne 2,13", "425 même devise donne 0,50", "424,99 interdevises donne 2,12"],
+      "basis": "README.md, règles métier et commentaire XML de Compute"
+    },
+    {
+      "id": "MB-003",
+      "severity": "BLOCKER",
+      "detector": "debit-not-found",
+      "file": "src/MiniBank.Transfers/Application/TransferService.cs",
+      "symbol": "TransferService.CreateAsync",
+      "title": "Résultat NotFound du débit ignoré avant le crédit",
+      "contract": "Si le débit renvoie NotFound après lecture des deux comptes, rejeter le virement avec SourceAccountNotFound avant tout crédit ou enregistrement.",
+      "remediation": "Traiter explicitement debit == AccountOperationStatus.NotFound via Reject avant CreditAsync. Conserver le rejet InsufficientFunds. Ne pas inventer de compensation distribuée.",
+      "acceptance": ["NotFound au débit donne SourceAccountNotFound, aucun crédit, historique vide", "InsufficientFunds reste un rejet", "Done conserve le virement nominal"],
+      "basis": "IAccountsClient, AccountOperationStatus, TransferEndpoints et scénario de robustesse simulé par le TP"
+    }
+  ]
+}

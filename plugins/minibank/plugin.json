@@ -1,0 +1,7 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "minibank",
+  "version": "1.0.0",
+  "description": "Orchestration MiniBank avec contrôle local des virements et tests xUnit.",
+  "repository": "https://github.com/bassambhamed/maketplace-finlogik"
+}

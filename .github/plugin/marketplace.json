@@ -1,0 +1,14 @@
+{
+  "name": "formation-copilot",
+  "owner": {
+    "name": "Bassem Ben Hamed"
+  },
+  "plugins": [
+    {
+      "name": "minibank",
+      "description": "Orchestration MiniBank avec contrôle local des virements et tests xUnit.",
+      "version": "1.0.0",
+      "source": "./plugins/minibank"
+    }
+  ]
+}
